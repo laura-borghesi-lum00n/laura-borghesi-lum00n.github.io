@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -18,41 +18,25 @@
         margin: 0;
         padding: 0;
       }
-
       :root {
-        --bg: #0a0d14;
-        --surface: #171d2d;
+        --bg: #070a11;
+        --surface: rgba(18, 24, 41, 0.55);
         --surface2: #1c243a;
-        --border: rgba(99, 102, 241, 0.12);
-        --border2: rgba(99, 102, 241, 0.22);
+        --hue: 187;
+        --border: hsl(var(--hue) 60% 62% / 0.15);
+        --border2: hsl(var(--hue) 70% 62% / 0.28);
         --text: #f1f5f9;
-        --muted: #94a3b8;
+        --muted: #a3b1c6;
         --accent: #24bcd4;
-        --accent2: #ffffff;
         --accent3: #60a4b8;
+        --accent-l: #8be9f7;
         --gold: #fbbf24;
         --serif: "DM Serif Display", Georgia, serif;
         --sans: "Outfit", system-ui, sans-serif;
         --mono: "DM Mono", monospace;
       }
-
       html {
         scroll-behavior: smooth;
-      }
-      /* ── HERO AVATAR ── */
-      .hero-avatar {
-        margin-bottom: 2rem;
-        opacity: 0;
-        animation: fadeUp 0.8s 0.1s forwards; /* Inizia ad apparire un attimo prima del testo */
-        z-index: 10;
-      }
-      .hero-avatar img {
-        width: 140px;
-        height: 140px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid rgba(56, 189, 248, 0.4); /* Bordo azzurro coordinato */
-        box-shadow: 0 0 25px rgba(56, 189, 248, 0.25); /* Bagliore morbido stile neon */
       }
       body {
         background: var(--bg);
@@ -61,6 +45,123 @@
         font-weight: 300;
         line-height: 1.7;
         font-size: 16px;
+        overflow-x: hidden;
+      }
+      @media (pointer: fine) {
+        body {
+          cursor: none;
+        }
+        a,
+        button {
+          cursor: none;
+        }
+      }
+
+      /* ── 3D BACKGROUND ── */
+      #bg {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        opacity: 0;
+        transition: opacity 1.6s ease;
+      }
+      #bg.on {
+        opacity: 1;
+      }
+      .vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse at 70% 40%, transparent 30%, rgba(7, 10, 17, 0.55) 100%),
+          linear-gradient(to bottom, rgba(7, 10, 17, 0.5), transparent 18%, transparent 80%, rgba(7, 10, 17, 0.7));
+      }
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 2px;
+        width: 100%;
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        background: linear-gradient(to right, var(--accent), #fff);
+        z-index: 200;
+      }
+      .cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 300;
+        transition:
+          width 0.25s,
+          height 0.25s,
+          margin 0.25s,
+          background 0.25s;
+        mix-blend-mode: screen;
+        display: none;
+      }
+      .cursor::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 4px;
+        height: 4px;
+        margin: -2px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .cursor.hover {
+        width: 62px;
+        height: 62px;
+        margin: -31px 0 0 -31px;
+        background: hsl(var(--hue) 80% 55% / 0.12);
+      }
+      @media (pointer: fine) {
+        .cursor {
+          display: block;
+        }
+      }
+
+      /* ── HUD (viewer-style overlay) ── */
+      .hud {
+        position: fixed;
+        z-index: 50;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        color: hsl(var(--hue) 60% 80% / 0.78);
+        text-transform: uppercase;
+        pointer-events: none;
+        line-height: 1.8;
+        text-shadow: 0 0 8px #070a11, 0 0 14px #070a11;
+      }
+      .hud b {
+        color: #fff;
+        font-weight: 500;
+      }
+      .hud-bl {
+        left: 2.5rem;
+        bottom: 1.6rem;
+      }
+      .hud-br {
+        right: 2.5rem;
+        bottom: 1.6rem;
+        text-align: right;
+      }
+      @media (max-width: 800px) {
+        .hud {
+          display: none;
+        }
       }
 
       /* ── NAV ── */
@@ -74,8 +175,8 @@
         align-items: center;
         justify-content: space-between;
         padding: 1rem 2.5rem;
-        background: rgba(4, 4, 4, 0.85);
-        backdrop-filter: blur(12px);
+        background: rgba(7, 10, 17, 0.55);
+        backdrop-filter: blur(14px);
         border-bottom: 0.5px solid var(--border);
       }
       .nav-logo {
@@ -104,45 +205,15 @@
 
       /* ── HERO ── */
       #hero {
+        position: relative;
+        z-index: 1;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        padding: 0 2.5rem 5rem;
-        position: relative;
-        overflow: hidden;
+        padding: 0 2.5rem 6rem;
+        max-width: 100%;
       }
-
-      .hero-grid {
-        position: absolute;
-        inset: 0;
-        /* 3 Onde azzurre/ciano ad alta visibilità e loop infinito */
-        background-image:
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0,150 C300,50 300,250 600,150 C900,50 900,250 1200,150' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-opacity='0.6'/%3E%3C/svg%3E"),
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0,130 C300,230 300,30 600,130 C900,230 900,30 1200,130' fill='none' stroke='%2300a8e8' stroke-width='2.5' stroke-opacity='0.4'/%3E%3C/svg%3E");
-        background-size: 150% 150%;
-        background-repeat: repeat-x;
-        mask-image: linear-gradient(to top, black 30%, transparent 95%);
-        animation: waveMove 18s ease-in-out infinite alternate;
-      }
-
-      @keyframes waveMove {
-        0% {
-          /* Posizione di partenza dei 3 strati di onde */
-          background-position:
-            0% 80%,
-            10% 85%,
-            -5% 75%;
-        }
-        100% {
-          /* Spostamento accennato e asincrono per un'oscillazione naturale e rilassante */
-          background-position:
-            40% 80%,
-            -30% 85%,
-            25% 75%;
-        }
-      }
-
       .hero-label {
         font-family: var(--mono);
         font-size: 0.75rem;
@@ -154,43 +225,60 @@
         animation: fadeUp 0.8s 0.2s forwards;
         font-weight: 500;
       }
-
       h1 {
         font-family: var(--serif);
-        font-size: clamp(3.5rem, 8vw, 7rem);
+        font-size: clamp(3.5rem, 9vw, 8rem);
         line-height: 1.05;
         font-weight: 400;
         letter-spacing: -0.02em;
-        opacity: 0;
-        animation: fadeUp 0.8s 0.4s forwards;
-        background: linear-gradient(to right, #ffffff, #cbd5e1);
+      }
+      h1 .line {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.25em;
+        margin-bottom: -0.17em;
+      }
+      h1 .line span {
+        display: inline-block;
+        padding: 0.06em 0.18em 0.12em 0.06em; /* room for italic overhang + descenders */
+        margin: -0.06em -0.18em -0.12em -0.06em;
+        transform: translateY(110%);
+        animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        background: linear-gradient(to right, #ffffff, #b6c6da);
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
       }
-      h1 em {
+      h1 .line:nth-child(1) span {
+        animation-delay: 0.35s;
+      }
+      h1 .line:nth-child(2) span {
+        animation-delay: 0.5s;
         font-style: italic;
-        color: var(--accent);
-        background: var(--accent);
+        background: linear-gradient(to right, var(--accent), var(--accent-l));
         -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
-
+      @keyframes rise {
+        to {
+          transform: translateY(0);
+        }
+      }
       .hero-sub {
         margin-top: 1.5rem;
         font-size: 1.1rem;
         color: var(--muted);
         max-width: 540px;
         opacity: 0;
-        animation: fadeUp 0.8s 0.6s forwards;
+        animation: fadeUp 0.8s 0.8s forwards;
       }
-
       .hero-contact {
         margin-top: 2.5rem;
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: 0.8rem;
         opacity: 0;
-        animation: fadeUp 0.8s 0.8s forwards;
+        animation: fadeUp 0.8s 1s forwards;
       }
       .contact-pill {
         display: flex;
@@ -203,17 +291,18 @@
         font-size: 0.78rem;
         color: var(--muted);
         text-decoration: none;
-        background: rgba(28, 36, 58, 0.3);
+        background: rgba(18, 24, 41, 0.5);
+        backdrop-filter: blur(8px);
         transition:
           border-color 0.2s,
           color 0.2s,
           background 0.2s,
           transform 0.2s;
       }
-      .contact-pill:hover {
-        border-color: var(--accent3);
+      a.contact-pill:hover {
+        border-color: var(--accent);
         color: var(--text);
-        background: var(--surface);
+        background: hsl(var(--hue) 80% 55% / 0.14);
         transform: translateY(-2px);
       }
       .contact-pill svg {
@@ -223,7 +312,41 @@
         fill: none;
         stroke-width: 1.5;
       }
-
+      .scroll-cue {
+        position: absolute;
+        right: 2.5rem;
+        bottom: 6rem;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        writing-mode: vertical-rl;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        opacity: 0;
+        animation: fadeUp 1s 1.4s forwards;
+      }
+      .scroll-cue::after {
+        content: "";
+        width: 1px;
+        height: 60px;
+        background: linear-gradient(to bottom, var(--accent), transparent);
+        animation: cue 2s ease-in-out infinite;
+        transform-origin: top;
+      }
+      @keyframes cue {
+        0% {
+          transform: scaleY(0);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+        100% {
+          transform: scaleY(1);
+          opacity: 0;
+        }
+      }
       @keyframes fadeUp {
         from {
           opacity: 0;
@@ -235,25 +358,14 @@
         }
       }
 
-      @keyframes waveFloat {
-        0% {
-          transform: translateY(0) scaleY(1);
-        }
-        50% {
-          transform: translateY(-10px) scaleY(1.05);
-        }
-        100% {
-          transform: translateY(0) scaleY(1);
-        }
-      }
-
       /* ── SECTIONS ── */
       section {
-        padding: 5rem 2.5rem;
+        position: relative;
+        z-index: 1;
+        padding: 6rem 2.5rem;
         max-width: 1100px;
         margin: 0 auto;
       }
-
       .section-tag {
         font-family: var(--mono);
         font-size: 0.72rem;
@@ -272,9 +384,8 @@
         height: 0.5px;
         width: 40px;
         background: var(--accent);
-        opacity: 0.4;
+        opacity: 0.5;
       }
-
       h2 {
         font-family: var(--serif);
         font-size: clamp(2rem, 4vw, 2.8rem);
@@ -283,28 +394,33 @@
         margin-bottom: 3rem;
         background: linear-gradient(to right, #ffffff, #94a3b8);
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
+      }
+
+      /* glass cards */
+      .exp-card,
+      .skill-block,
+      .domain-card,
+      .lang-card,
+      .conf-item,
+      .ach-item {
+        background: var(--surface);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 0.5px solid var(--border);
       }
 
       /* ── EXPERIENCE ── */
       .exp-card {
-        border: 0.5px solid var(--border);
         border-radius: 16px;
         padding: 2rem 2.5rem;
-        background: linear-gradient(
-          145deg,
-          var(--surface),
-          rgba(18, 24, 41, 0.6)
-        );
-        margin-bottom: 1.5rem;
-        box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.3);
-        transition:
-          transform 0.3s,
-          border-color 0.3s;
+        box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.5);
       }
-      .exp-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(56, 189, 248, 0.3);
+      @media (min-width: 1000px) {
+        .exp-card {
+          max-width: 680px; /* leave the right side to the 3D scene */
+        }
       }
       .exp-header {
         display: flex;
@@ -327,7 +443,6 @@
         font-family: var(--serif);
         font-size: 1.4rem;
         color: var(--text);
-        font-weight: 400;
       }
       .exp-date {
         font-family: var(--mono);
@@ -338,6 +453,7 @@
         border: 0.5px solid var(--border2);
         padding: 0.3rem 0.75rem;
         border-radius: 999px;
+        align-self: flex-start;
       }
       .exp-desc {
         color: var(--muted);
@@ -362,7 +478,6 @@
         content: "→";
         color: var(--accent3);
         flex-shrink: 0;
-        margin-top: 0.05em;
         font-family: var(--mono);
       }
       .exp-items li strong {
@@ -377,17 +492,8 @@
         gap: 1rem;
       }
       .skill-block {
-        background: var(--surface);
-        border: 0.5px solid var(--border);
         border-radius: 14px;
         padding: 1.5rem;
-        transition:
-          transform 0.3s,
-          border-color 0.3s;
-      }
-      .skill-block:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent3);
       }
       .skill-block-title {
         font-family: var(--mono);
@@ -414,16 +520,14 @@
       }
       .tag.hi {
         color: #eff6ff;
-        border-color: rgba(56, 189, 248, 0.4);
-        background: rgba(56, 189, 248, 0.12);
+        border-color: hsl(var(--hue) 85% 62% / 0.5);
+        background: hsl(var(--hue) 85% 62% / 0.16);
       }
       .tag.med {
         color: var(--text);
-        border-color: var(--border2);
       }
       .tag.lo {
-        color: var(--muted);
-        opacity: 0.5;
+        opacity: 0.55;
       }
 
       /* ── DOMAIN ── */
@@ -433,37 +537,17 @@
         gap: 1rem;
       }
       .domain-card {
-        background: var(--surface);
-        border: 0.5px solid var(--border);
         border-radius: 14px;
         padding: 1.5rem 1.75rem;
-        transition:
-          transform 0.3s,
-          border-color 0.3s;
-      }
-      .domain-card:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent3);
-      }
-      .domain-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.1rem;
-        margin-bottom: 0.85rem;
       }
       .domain-card h3 {
-        font-family: var(--sans);
-        font-size: 0.9rem;
+        font-size: 0.95rem;
         font-weight: 500;
         color: var(--text);
         margin-bottom: 0.6rem;
       }
       .domain-card p {
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         color: var(--muted);
         line-height: 1.7;
       }
@@ -485,19 +569,18 @@
       }
       .edu-content h3 {
         font-family: var(--serif);
-        font-size: 1.2rem;
+        font-size: 1.25rem;
         font-weight: 400;
-        color: var(--text);
         margin-bottom: 0.2rem;
       }
-      .edu-content .edu-uni {
+      .edu-uni {
         font-size: 0.82rem;
         color: var(--accent3);
         margin-bottom: 0.5rem;
         font-family: var(--mono);
       }
       .edu-content p {
-        font-size: 0.85rem;
+        font-size: 0.86rem;
         color: var(--muted);
       }
 
@@ -508,8 +591,6 @@
         gap: 1rem;
       }
       .lang-card {
-        background: var(--surface);
-        border: 0.5px solid var(--border);
         border-radius: 12px;
         padding: 1.25rem 1.5rem;
       }
@@ -524,7 +605,6 @@
       .lang-level {
         font-family: var(--serif);
         font-size: 1.3rem;
-        color: var(--text);
       }
       .lang-note {
         font-size: 0.75rem;
@@ -533,7 +613,7 @@
       }
       .lang-bar {
         height: 4px;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.07);
         border-radius: 2px;
         margin-top: 0.75rem;
         overflow: hidden;
@@ -541,6 +621,9 @@
       .lang-bar-fill {
         height: 100%;
         border-radius: 2px;
+        width: 0;
+        transition: width 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+        box-shadow: 0 0 12px currentColor;
       }
 
       /* ── CONFERENCES ── */
@@ -550,22 +633,15 @@
         gap: 0.75rem;
       }
       .conf-item {
-        background: var(--surface);
-        border: 0.5px solid var(--border);
         border-radius: 10px;
         padding: 1rem 1.25rem;
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
-        transition: border-color 0.2s;
-      }
-      .conf-item:hover {
-        border-color: var(--border2);
       }
       .conf-name {
-        font-size: 0.88rem;
+        font-size: 0.9rem;
         font-weight: 500;
-        color: var(--text);
       }
       .conf-detail {
         font-family: var(--mono);
@@ -584,16 +660,15 @@
         gap: 1rem;
         align-items: flex-start;
         padding: 0.9rem 1.25rem;
-        background: var(--surface);
-        border: 0.5px solid var(--border);
         border-radius: 10px;
       }
       .ach-star {
-        color: var(--gold);
+        color: var(--accent-l);
         flex-shrink: 0;
+        text-shadow: 0 0 10px var(--accent);
       }
       .ach-item span {
-        font-size: 0.88rem;
+        font-size: 0.9rem;
         color: var(--muted);
       }
       .ach-item span strong {
@@ -611,25 +686,23 @@
         padding: 0.6rem 1.2rem;
         border: 0.5px solid var(--border2);
         border-radius: 999px;
-        font-size: 0.88rem;
-        color: var(--text);
-        background: rgba(28, 36, 58, 0.2);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
+        font-size: 0.9rem;
+        background: rgba(18, 24, 41, 0.5);
+        backdrop-filter: blur(8px);
         transition:
           border-color 0.2s,
           background 0.2s;
       }
       .hobby-tag:hover {
-        border-color: var(--accent3);
-        background: rgba(45, 212, 191, 0.05);
+        border-color: var(--accent);
+        background: hsl(var(--hue) 80% 55% / 0.12);
       }
 
-      /* ── FOOTER ── */
       footer {
+        position: relative;
+        z-index: 1;
         border-top: 0.5px solid var(--border);
-        padding: 2rem 2.5rem;
+        padding: 2rem 2.5rem 5rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -642,16 +715,21 @@
         color: var(--muted);
       }
 
-      /* ── RESPONSIVE ── */
       @media (max-width: 640px) {
         nav {
           padding: 1rem 1.25rem;
         }
         .nav-links {
-          gap: 1.2rem;
+          gap: 1rem;
+        }
+        .nav-links a {
+          font-size: 0.78rem;
         }
         #hero {
           padding: 0 1.25rem 4rem;
+        }
+        .scroll-cue {
+          display: none;
         }
         section {
           padding: 3.5rem 1.25rem;
@@ -660,7 +738,7 @@
           padding: 1.25rem;
         }
         footer {
-          padding: 1.5rem 1.25rem;
+          padding: 1.5rem 1.25rem 4rem;
         }
         .edu-item {
           flex-direction: column;
@@ -668,21 +746,60 @@
         }
       }
 
-      /* scroll reveal */
+      /* scroll reveal + tilt */
       .reveal {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(24px);
         transition:
-          opacity 0.6s,
-          transform 0.6s;
+          opacity 0.7s,
+          transform 0.7s;
       }
       .reveal.visible {
         opacity: 1;
         transform: none;
       }
+      .reveal.visible .lang-bar-fill,
+      .lang-grid.visible .lang-bar-fill {
+        width: var(--w);
+      }
+      .tilt {
+        transition:
+          opacity 0.7s,
+          transform 0.15s ease-out,
+          border-color 0.3s,
+          box-shadow 0.3s;
+        will-change: transform;
+      }
+      .tilt:hover {
+        border-color: hsl(var(--hue) 85% 60% / 0.5);
+        box-shadow: 0 0 40px -12px hsl(var(--hue) 85% 60% / 0.38);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+        h1 .line span {
+          animation-duration: 0.01s;
+        }
+      }
     </style>
   </head>
   <body>
+    <canvas id="bg"></canvas>
+    <div class="vignette"></div>
+    <div class="progress" id="progress"></div>
+    <div class="cursor" id="cursor"></div>
+
+    <div class="hud hud-bl" id="hudL">
+      <div><b id="hudShape">INTERFERENCE</b></div>
+      <div>SLICE <b id="hudSlice">01</b> / 24</div>
+    </div>
+    <div class="hud hud-br" id="hudR">
+      <div>HUE <b id="hudWW">190°</b> &nbsp; SAT <b id="hudWL">75%</b></div>
+      <div>cursor ←→ hue · ↑↓ saturation</div>
+    </div>
+
     <nav>
       <span class="nav-logo">lb.dev</span>
       <ul class="nav-links">
@@ -693,13 +810,12 @@
       </ul>
     </nav>
 
-    <section id="hero" style="max-width: 100%; padding-top: 0">
-      <div class="hero-grid"></div>
-      <div class="hero-glow"></div>
-      <div class="hero-glow2"></div>
-
+    <section id="hero">
       <div class="hero-label">Physicist · Developer · Maker</div>
-      <h1>Laura<br /><em>Borghesi</em></h1>
+      <h1>
+        <span class="line"><span>Laura</span></span>
+        <span class="line"><span>Borghesi</span></span>
+      </h1>
       <p class="hero-sub">
         Junior Software Developer specialising in medical imaging, DICOM
         ecosystems, and data-driven interfaces. MSc Physics — 110L/110.
@@ -712,7 +828,7 @@
           </svg>
           laura.borghesi@gmail.com
         </a>
-        <a href="pec:laura.borghesi@pec.cloud" class="contact-pill">
+        <a href="mailto:laura.borghesi@pec.cloud" class="contact-pill">
           <svg viewBox="0 0 24 24">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M2 7l10 7 10-7" />
@@ -730,6 +846,7 @@
         <a
           href="https://linkedin.com/in/laura-borghesi"
           target="_blank"
+          rel="noopener"
           class="contact-pill"
         >
           <svg viewBox="0 0 24 24">
@@ -750,13 +867,14 @@
           Terno d'Isola, BG — Italy
         </span>
       </div>
+      <div class="scroll-cue">SCROLL</div>
     </section>
 
     <section id="experience">
       <div class="section-tag reveal">Experience</div>
       <h2 class="reveal">What I build</h2>
 
-      <div class="exp-card reveal">
+      <div class="exp-card reveal tilt">
         <div class="exp-header">
           <div>
             <div class="exp-company">D/Vision Lab</div>
@@ -771,40 +889,31 @@
         </p>
         <ul class="exp-items">
           <li>
-            <strong>DICOM Viewers</strong> — high-performance 2D, 3D and 4D
-            clinical tools in TypeScript; annotation, segmentation, WW/WL,
-            synchronized viewers, cine playback.
+            <span><strong>Web DICOM Viewer (PANTERA)</strong> — clinical image viewer in Vue 3, Cornerstone3D, dcmjs and Plotly: frontend, API documentation, performance profiler and mocks for frontend integration. 2D, 3D and 4D tools, annotation, segmentation, WW/WL, synchronized viewers, cine playback.</span>
           </li>
           <li>
-            <strong>DICOM Standard</strong> — deep expertise across all SOP
-            classes (CR, CT, MR, US, OCT, DSA, PET, MG), GSPS, SR, multiframe,
-            nested sequences. RIS, PACS and MWL integration.
+            <span><strong>X-ray Acquisition Software (BLACKSABBATH)</strong> — Electron desktop app for radiography acquisition (Vue 3, Pinia, AG Grid, FormKit, Cornerstone3D, native addons): interaction and annotation tools, Lumen integration, Electron API layer, translations, and a Playwright E2E suite tied to the Jira test matrix.</span>
           </li>
           <li>
-            <strong>Image Optimisation</strong> — genetic-algorithm pipelines
-            (PyGAD, OpenCV) that learn anatomical and weight-based presets for
-            automatic denoising, sharpening, contrast enhancement, and artefact
-            reduction on radiographic acquisitions. Optimisation runs directly
-            on DICOM pixel data, producing clinically validated output across a
-            multi-image dataset.
+            <span><strong>DICOM Standard</strong> — deep expertise across all SOP classes (CR, CT, MR, US, OCT, DSA, PET, MG), GSPS, SR, multiframe, nested sequences, custom tags. RIS, PACS (Orthanc) and MWL integration, WADO-RS/URI.</span>
           </li>
           <li>
-            <strong>Digital Twin Platform</strong> — log analysis, technical
-            manual parsing, preliminary data analysis and full frontend for a
-            fleet-monitoring platform (detectors, generators, tables).
+            <span><strong>Image Optimisation &amp; AI</strong> — genetic-algorithm pipelines (PyGAD, OpenCV) that learn anatomical and weight-based presets for automatic denoising, sharpening, contrast enhancement and artefact reduction on radiographic acquisitions, validated on a multi-image dataset. GASTLY: dataset creation, model fine-tuning, format conversions and a DICOM generator.</span>
           </li>
           <li>
-            <strong>IoT Dashboard</strong> — live and historical sensor data,
-            light/dark mode, multi-language settings, customisable views (Bids
-            SI4.0 · SMACT · MastranetAI).
+            <span><strong>Fleet Monitoring &amp; Digital Twin (KYUSS)</strong> — full stack: Vue frontend, Node/Prisma/Socket.IO backend, data collector and AWS Terraform modules. Log analysis, technical manual parsing and tables and charts for detectors, generators and tables.</span>
           </li>
           <li>
-            <strong>Open Source</strong> — contributor to Larvitar, a
-            TypeScript/JavaScript DICOM processing library.
+            <span><strong>IoT Platforms (OFFSPRING, Bids SI4.0 · SMACT · MastranetAI)</strong> — frontend, backend and landing page for a platform where devices send data; live and historical sensor dashboards, light/dark mode, multi-language settings, customisable views. Vue, TypeScript, Nix.</span>
           </li>
           <li>
-            <strong>3D Car Configurator</strong> — Three.js + GSAP interactive
-            demo presented at SPS Italy, Parma 2024.
+            <span><strong>Kiosk &amp; Industrial Frontends (KIOSK, GMM-PLATFORM)</strong> — Electron kiosk app for GMM machines (Windows build, Electron API layer) and the GMM platform frontend with real-time data, Mapbox GL, Chart.js, Three.js and GridStack.</span>
+          </li>
+          <li>
+            <span><strong>Open Source &amp; Libraries</strong> — main author of Larvitar (about 1,200 commits), a TypeScript DICOM parsing, loading and rendering library; contributor to Lumen, the D/Vision layer on top of Cornerstone3D; forks and fixes on Cornerstone3D, the WADO image loader and pydicom (custom tags).</span>
+          </li>
+          <li>
+            <span><strong>3D &amp; Creative Coding</strong> — Three.js + GSAP car configurator presented at SPS Italy, Parma 2024; NANOWAR, a Vue + Three.js experience with a VR mode; about 47 Three.js Journey-style exercises (shaders, particles, physics, GPGPU); guerrilla-urbana, a multiplayer game prototype in Elm and Tauri.</span>
           </li>
         </ul>
       </div>
@@ -815,71 +924,151 @@
       <h2 class="reveal">Tools &amp; technologies</h2>
 
       <div class="skills-grid">
-        <div class="skill-block reveal">
+        <div class="skill-block reveal tilt">
           <div class="skill-block-title">Languages</div>
           <div class="tag-cloud">
             <span class="tag hi">TypeScript</span>
             <span class="tag hi">JavaScript</span>
             <span class="tag hi">Python</span>
-            <span class="tag hi">HTML</span>
+            <span class="tag hi">HTML / CSS · SCSS</span>
+            <span class="tag med">C / C++</span>
+            <span class="tag med">GLSL</span>
+            <span class="tag med">SQL</span>
             <span class="tag med">MATLAB</span>
-            <span class="tag med">C</span>
-            <span class="tag med">C++</span>
             <span class="tag lo">Rust</span>
             <span class="tag lo">Elm</span>
             <span class="tag lo">Nix</span>
           </div>
         </div>
-
-        <div class="skill-block reveal">
+        <div class="skill-block reveal tilt">
           <div class="skill-block-title">Frontend</div>
           <div class="tag-cloud">
-            <span class="tag hi">Vue.js</span>
-            <span class="tag hi">Vuetify</span>
-            <span class="tag hi">Tailwind CSS</span>
-            <span class="tag med">Bootstrap</span>
+            <span class="tag hi">Vue 3</span>
+            <span class="tag hi">Pinia</span>
+            <span class="tag hi">Vue Router</span>
+            <span class="tag med">VueUse</span>
+            <span class="tag med">vue-i18n</span>
             <span class="tag hi">Vite</span>
             <span class="tag med">Webpack</span>
-            <span class="tag hi">Electron</span>
-            <span class="tag hi">Three.js</span>
-            <span class="tag med">GSAP</span>
-            <span class="tag med">Blender</span>
+            <span class="tag med">Rollup</span>
+            <span class="tag hi">Tailwind CSS 4</span>
+            <span class="tag med">DaisyUI</span>
+            <span class="tag med">Vuetify</span>
+            <span class="tag hi">FormKit</span>
+            <span class="tag hi">AG Grid</span>
+            <span class="tag med">GridStack</span>
           </div>
         </div>
-
-        <div class="skill-block reveal">
+        <div class="skill-block reveal tilt">
+          <div class="skill-block-title">Graphics &amp; Data Viz</div>
+          <div class="tag-cloud">
+            <span class="tag hi">Three.js</span>
+            <span class="tag hi">WebGL / GLSL</span>
+            <span class="tag med">GSAP</span>
+            <span class="tag med">Plotly</span>
+            <span class="tag med">Chart.js</span>
+            <span class="tag med">Mapbox GL</span>
+            <span class="tag med">Blender</span>
+            <span class="tag lo">GPGPU</span>
+          </div>
+        </div>
+        <div class="skill-block reveal tilt">
+          <div class="skill-block-title">Desktop</div>
+          <div class="tag-cloud">
+            <span class="tag hi">Electron</span>
+            <span class="tag med">electron-vite</span>
+            <span class="tag med">electron-builder</span>
+            <span class="tag med">node-addon-api</span>
+            <span class="tag lo">Tauri</span>
+          </div>
+        </div>
+        <div class="skill-block reveal tilt">
           <div class="skill-block-title">Medical Imaging</div>
           <div class="tag-cloud">
-            <span class="tag hi">Cornerstone 3D</span>
+            <span class="tag hi">Cornerstone3D</span>
             <span class="tag hi">CornerstoneTools</span>
-            <span class="tag hi">pyDicom</span>
-            <span class="tag hi">PyGAD</span>
-            <span class="tag hi">DICOM Standard</span>
-            <span class="tag med">PACS / RIS / MWL</span>
+            <span class="tag hi">dcmjs</span>
+            <span class="tag med">dicom-parser</span>
+            <span class="tag med">VTK.js</span>
+            <span class="tag med">WASM codecs</span>
+            <span class="tag hi">DICOM · WADO-RS/URI</span>
+            <span class="tag hi">pydicom</span>
+            <span class="tag med">Orthanc · PACS / RIS / MWL</span>
+            <span class="tag med">NIfTI</span>
+            <span class="tag med">GDCM</span>
+            <span class="tag hi">Larvitar</span>
+            <span class="tag hi">Lumen</span>
           </div>
         </div>
-
-        <div class="skill-block reveal">
-          <div class="skill-block-title">Testing &amp; DevOps</div>
+        <div class="skill-block reveal tilt">
+          <div class="skill-block-title">AI &amp; Scientific Python</div>
           <div class="tag-cloud">
-            <span class="tag hi">Cypress</span>
+            <span class="tag hi">PyTorch</span>
+            <span class="tag hi">SimpleITK</span>
+            <span class="tag hi">TotalSegmentator</span>
+            <span class="tag med">PyGAD</span>
+            <span class="tag med">OpenCV</span>
+            <span class="tag med">scikit-image / learn</span>
+            <span class="tag med">Open3D</span>
+            <span class="tag med">PyVista</span>
+            <span class="tag med">nibabel</span>
+          </div>
+        </div>
+        <div class="skill-block reveal tilt">
+          <div class="skill-block-title">Backend</div>
+          <div class="tag-cloud">
+            <span class="tag hi">NestJS</span>
+            <span class="tag hi">Django · DRF</span>
+            <span class="tag med">Celery</span>
+            <span class="tag med">Channels / Daphne</span>
+            <span class="tag med">Flask</span>
+            <span class="tag med">Express</span>
+            <span class="tag hi">Prisma</span>
+            <span class="tag hi">Socket.IO</span>
+            <span class="tag hi">PostgreSQL</span>
+            <span class="tag med">SQLite</span>
+            <span class="tag hi">Redis</span>
+            <span class="tag med">Swagger / OpenAPI</span>
+          </div>
+        </div>
+        <div class="skill-block reveal tilt">
+          <div class="skill-block-title">DevOps &amp; Cloud</div>
+          <div class="tag-cloud">
+            <span class="tag hi">Docker</span>
+            <span class="tag med">nginx</span>
+            <span class="tag med">Caddy</span>
+            <span class="tag hi">Ansible</span>
+            <span class="tag hi">Nix · devenv</span>
+            <span class="tag med">Terraform · AWS</span>
+            <span class="tag med">CI/CD</span>
+            <span class="tag med">OpenTelemetry</span>
+            <span class="tag med">Prometheus</span>
+            <span class="tag lo">k6 · locust</span>
+          </div>
+        </div>
+        <div class="skill-block reveal tilt">
+          <div class="skill-block-title">Testing &amp; Tooling</div>
+          <div class="tag-cloud">
             <span class="tag hi">Vitest</span>
+            <span class="tag hi">Cypress</span>
+            <span class="tag hi">Playwright</span>
+            <span class="tag med">pytest</span>
+            <span class="tag med">ESLint · oxlint</span>
+            <span class="tag med">Prettier</span>
             <span class="tag hi">Git</span>
-            <span class="tag med">Docker</span>
-            <span class="tag med">PostgreSQL</span>
             <span class="tag med">Postman</span>
             <span class="tag med">Penpot</span>
             <span class="tag med">Miro</span>
           </div>
         </div>
-
-        <div class="skill-block reveal">
-          <div class="skill-block-title">Quantum Computing</div>
+        <div class="skill-block reveal tilt">
+          <div class="skill-block-title">Quantum &amp; Physics</div>
           <div class="tag-cloud">
             <span class="tag hi">Cirq</span>
             <span class="tag hi">Qiskit</span>
             <span class="tag med">EPR Spectroscopy</span>
             <span class="tag med">Quantum Wells</span>
+            <span class="tag med">Monte Carlo</span>
           </div>
         </div>
       </div>
@@ -890,7 +1079,7 @@
       <h2 class="reveal">Areas of expertise</h2>
 
       <div class="domain-grid">
-        <div class="domain-card reveal">
+        <div class="domain-card reveal tilt">
           <h3>Medical Imaging &amp; DICOM</h3>
           <p>
             All SOP classes (CR, CT, MR, US, OCT, DSA, PET, MG), GSPS,
@@ -898,7 +1087,7 @@
             RIS/PACS/MWL integration. Phase-contrast X-ray micro/nano CT.
           </p>
         </div>
-        <div class="domain-card reveal">
+        <div class="domain-card reveal tilt">
           <h3>Image Processing &amp; Optimisation</h3>
           <p>
             Reconstruction, phase retrieval, artifact correction. Filtering,
@@ -906,7 +1095,7 @@
             Genetic-algorithm pipelines for automated presets.
           </p>
         </div>
-        <div class="domain-card reveal">
+        <div class="domain-card reveal tilt">
           <h3>Statistics &amp; Data Analysis</h3>
           <p>
             Monte Carlo simulations, data unfolding, parameter estimation,
@@ -914,21 +1103,21 @@
             device fleets.
           </p>
         </div>
-        <div class="domain-card reveal">
+        <div class="domain-card reveal tilt">
           <h3>Machine Learning</h3>
           <p>
             Classification, PCA, neural networks, deep learning, random forests
             — primarily in MATLAB and Python.
           </p>
         </div>
-        <div class="domain-card reveal">
+        <div class="domain-card reveal tilt">
           <h3>Quantum &amp; Particle Physics</h3>
           <p>
             Quantum computing (Cirq, Qiskit), EPR spectroscopy, quantum wells
             and decoherence theory, PET imaging, ADC/MCA electronics.
           </p>
         </div>
-        <div class="domain-card reveal">
+        <div class="domain-card reveal tilt">
           <h3>Radioprotection</h3>
           <p>
             Sample preparation to reduce motion artifacts, microbeam radiation
@@ -938,7 +1127,6 @@
       </div>
     </section>
 
-    <!-- EDUCATION -->
     <section id="education">
       <div class="section-tag reveal">Education</div>
       <h2 class="reveal">Academic background</h2>
@@ -951,10 +1139,8 @@
             <div class="edu-uni">Università degli Studi di Milano-Bicocca</div>
             <p>
               Thesis (Applied Physics):
-              <em
-                >X-ray phase contrast imaging on healthy rat brains treated with
-                microbeam radiation therapy</em
-              >
+              <em>X-ray phase contrast imaging on healthy rat brains treated with
+                microbeam radiation therapy</em>
               — European Synchrotron Radiation Facility, Grenoble.
             </p>
           </div>
@@ -984,7 +1170,6 @@
       </div>
     </section>
 
-    <!-- LANGUAGES -->
     <section id="more">
       <div class="section-tag reveal">Languages</div>
       <h2 class="reveal">Speaking &amp; learning</h2>
@@ -993,106 +1178,73 @@
         <div class="lang-card">
           <div class="lang-name">Italian</div>
           <div class="lang-level">Native</div>
-          <div class="lang-bar">
-            <div
-              class="lang-bar-fill"
-              style="width: 100%; background: #38bdf8"
-            ></div>
-          </div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="--w: 100%; background: var(--accent); color: var(--accent)"></div></div>
         </div>
         <div class="lang-card">
           <div class="lang-name">English</div>
           <div class="lang-level">C1</div>
           <div class="lang-note">Cambridge Certificate</div>
-          <div class="lang-bar">
-            <div
-              class="lang-bar-fill"
-              style="width: 85%; background: #38bdf8"
-            ></div>
-          </div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="--w: 85%; background: var(--accent); color: var(--accent)"></div></div>
         </div>
         <div class="lang-card">
           <div class="lang-name">Japanese</div>
           <div class="lang-level">JLPT N5</div>
           <div class="lang-note">Aiming for N4</div>
-          <div class="lang-bar">
-            <div
-              class="lang-bar-fill"
-              style="width: 30%; background: #00fff3"
-            ></div>
-          </div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="--w: 30%; background: var(--accent-l); color: var(--accent-l)"></div></div>
         </div>
         <div class="lang-card">
           <div class="lang-name">Korean</div>
           <div class="lang-level">Beginner</div>
-          <div class="lang-bar">
-            <div
-              class="lang-bar-fill"
-              style="width: 10%; background: #00fff3"
-            ></div>
-          </div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="--w: 10%; background: var(--accent-l); color: var(--accent-l)"></div></div>
         </div>
         <div class="lang-card">
           <div class="lang-name">German</div>
           <div class="lang-level">A2</div>
-          <div class="lang-bar">
-            <div
-              class="lang-bar-fill"
-              style="width: 15%; background: #00fff3"
-            ></div>
-          </div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="--w: 15%; background: var(--accent-l); color: var(--accent-l)"></div></div>
         </div>
       </div>
     </section>
 
-    <!-- CONFERENCES -->
     <section>
       <div class="section-tag reveal">Conferences &amp; Fairs</div>
       <h2 class="reveal">Out in the world</h2>
 
       <div class="conf-grid reveal">
-        <div class="conf-item">
+        <div class="conf-item tilt">
           <div class="conf-name">Startup Marathon</div>
           <div class="conf-detail">Milan · 2025 · Pitch live presentation</div>
         </div>
-        <div class="conf-item">
+        <div class="conf-item tilt">
           <div class="conf-name">ECR — European Congress of Radiology</div>
           <div class="conf-detail">Vienna · 2024, 2025</div>
         </div>
-        <div class="conf-item">
+        <div class="conf-item tilt">
           <div class="conf-name">We Make Future</div>
           <div class="conf-detail">Bologna · 2025</div>
         </div>
-        <div class="conf-item">
+        <div class="conf-item tilt">
           <div class="conf-name">PyCon Italy</div>
-          <div class="conf-detail">
-            Florence 2024 · Bologna 2025 · Bologna 2026
-          </div>
+          <div class="conf-detail">Florence 2024 · Bologna 2025 · Bologna 2026</div>
         </div>
-        <div class="conf-item">
-          <div class="conf-name">
-            SIRM — Italian Society of Medical Radiology
-          </div>
+        <div class="conf-item tilt">
+          <div class="conf-name">SIRM — Italian Society of Medical Radiology</div>
           <div class="conf-detail">Bologna · 2024</div>
         </div>
-        <div class="conf-item">
+        <div class="conf-item tilt">
           <div class="conf-name">SPS Italy — Smart Production Solutions</div>
-          <div class="conf-detail">
-            Parma · 2024 · Project live presentation
-          </div>
+          <div class="conf-detail">Parma · 2024 · Project live presentation</div>
         </div>
-        <div class="conf-item">
+        <div class="conf-item tilt">
           <div class="conf-name">Codemotion</div>
           <div class="conf-detail">Milan · 2023, 2024, 2025</div>
         </div>
-        <div class="conf-item">
+        <div class="conf-item tilt">
           <div class="conf-name">ESRF User Meeting</div>
           <div class="conf-detail">Grenoble · 2023</div>
         </div>
       </div>
     </section>
 
-    <!-- ACHIEVEMENTS -->
     <section>
       <div class="section-tag reveal">Awards</div>
       <h2 class="reveal">Academic achievements</h2>
@@ -1100,62 +1252,49 @@
       <div class="ach-list reveal">
         <div class="ach-item">
           <span class="ach-star">★</span>
-          <span
-            ><strong>Merit Scholarships</strong> — Università degli Studi di
-            Milano-Bicocca (2019–2022)</span
-          >
+          <span><strong>Merit Scholarships</strong> — Università degli Studi di Milano-Bicocca (2019–2022)</span>
         </div>
         <div class="ach-item">
           <span class="ach-star">★</span>
-          <span
-            ><strong>Oriana Pagliarini Award (2017)</strong> — Finalist at
-            Culture and Talent Olympics, representing Lombardy</span
-          >
+          <span><strong>Oriana Pagliarini Award (2017)</strong> — Finalist at Culture and Talent Olympics, representing Lombardy</span>
         </div>
         <div class="ach-item">
           <span class="ach-star">★</span>
-          <span
-            ><strong>Io e Lode — Confindustria Award</strong> (2015, 2016,
-            2018)</span
-          >
+          <span><strong>Io e Lode — Confindustria Award</strong> (2015, 2016, 2018)</span>
         </div>
         <div class="ach-item">
           <span class="ach-star">★</span>
-          <span
-            ><strong>Merit Scholarship — Ostrów Mazowiecka Award</strong> (2013,
-            2014, 2016)</span
-          >
+          <span><strong>Merit Scholarship — Ostrów Mazowiecka Award</strong> (2013, 2014, 2016)</span>
         </div>
       </div>
     </section>
 
-    <!-- HOBBIES -->
     <section>
       <div class="section-tag reveal">Outside work</div>
       <h2 class="reveal">Hobbies &amp; interests</h2>
 
       <div class="hobby-row reveal">
-        <span class="hobby-tag"> Kendo — 1st Kyu - Japanese Translator</span>
-        <span class="hobby-tag"> Violin · Cello · Piano</span>
-        <span class="hobby-tag"> Narrative &amp; poetry writing</span>
-        <span class="hobby-tag"> Science outreach for youth</span>
-        <span class="hobby-tag">🇯 Japanese culture</span>
+        <span class="hobby-tag">Kendo — 1st Kyu · Japanese Translator</span>
+        <span class="hobby-tag">Violin · Cello · Piano</span>
+        <span class="hobby-tag">Narrative &amp; poetry writing</span>
+        <span class="hobby-tag">Science outreach for youth</span>
+        <span class="hobby-tag">🎌 Japanese culture</span>
       </div>
     </section>
 
     <footer>
-      <span
-        >Laura Borghesi — laura.borghesi@gmail.com — laura.borghesi@pec.cloud
-      </span>
+      <span>Laura Borghesi — laura.borghesi@gmail.com — laura.borghesi@pec.cloud</span>
       <span>Terno d'Isola, BG · Italy</span>
     </footer>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
+      /* ───────── reveal on scroll ───────── */
       const obs = new IntersectionObserver(
         (entries) => {
           entries.forEach((e, i) => {
             if (e.isIntersecting) {
-              setTimeout(() => e.target.classList.add("visible"), i * 60);
+              setTimeout(() => e.target.classList.add("visible"), i * 70);
               obs.unobserve(e.target);
             }
           });
@@ -1163,6 +1302,369 @@
         { threshold: 0.08 },
       );
       document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
+
+      /* ───────── cursor, tilt cards ───────── */
+      const fine = matchMedia("(pointer: fine)").matches;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const cursor = document.getElementById("cursor");
+      let mx = 0,
+        my = 0,
+        ndcX = 9,
+        ndcY = 9,
+        cx = 0,
+        cy = 0;
+      addEventListener("pointermove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        ndcX = (e.clientX / innerWidth) * 2 - 1;
+        ndcY = -(e.clientY / innerHeight) * 2 + 1;
+      });
+      addEventListener("pointerleave", () => {
+        ndcX = ndcY = 9;
+      });
+      document.querySelectorAll("a, .tilt").forEach((el) => {
+        el.addEventListener("pointerenter", () => cursor.classList.add("hover"));
+        el.addEventListener("pointerleave", () => cursor.classList.remove("hover"));
+      });
+      if (fine && !reduce) {
+        document.querySelectorAll(".tilt").forEach((el) => {
+          el.addEventListener("pointermove", (e) => {
+            const r = el.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - 0.5;
+            const py = (e.clientY - r.top) / r.height - 0.5;
+            const k = r.width > 600 ? 2.2 : 6;
+            el.style.transform = `perspective(900px) rotateX(${(-py * k).toFixed(2)}deg) rotateY(${(px * k).toFixed(2)}deg) translateZ(0)`;
+          });
+          el.addEventListener("pointerleave", () => (el.style.transform = ""));
+        });
+      }
+
+      /* ───────── THREE.JS: one particle cloud morphing between 4 shapes ───────── */
+      (function () {
+        const canvas = document.getElementById("bg");
+        if (!window.THREE) return;
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+        } catch (err) {
+          canvas.remove();
+          return;
+        }
+        const isMobile = innerWidth < 800;
+        const N = isMobile ? 14000 : 30000;
+        const TAU = Math.PI * 2;
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setSize(innerWidth, innerHeight, false);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+        camera.position.set(0, 2.2, 8.6);
+        const group = new THREE.Group();
+        scene.add(group);
+
+        // seeded random so the shapes are always the same
+        let seed = 7;
+        const R = () => {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const gauss = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(TAU * R());
+
+        const p0 = new Float32Array(N * 3),
+          p1 = new Float32Array(N * 3),
+          p2 = new Float32Array(N * 3),
+          p3 = new Float32Array(N * 3),
+          rnd = new Float32Array(N),
+          siz = new Float32Array(N);
+
+        // 0 — interference pattern grid (two coherent sources)
+        const cols = Math.round(Math.sqrt((N * 11) / 7.5)),
+          rows = Math.ceil(N / cols);
+        for (let i = 0; i < N; i++) {
+          const c = i % cols,
+            r = Math.floor(i / cols);
+          p0.set([(c / (cols - 1) - 0.5) * 11 + (R() - 0.5) * 0.03, 0, (r / (rows - 1) - 0.5) * 7.5], i * 3);
+        }
+        // 1 — CT stack: ellipsoid cut in axial slices
+        const S = 24;
+        for (let i = 0; i < N; i++) {
+          const k = Math.floor(R() * S);
+          const z = (k / (S - 1) - 0.5) * 4.6;
+          const s = Math.sqrt(Math.max(0.04, 1 - (z / 2.7) * (z / 2.7)));
+          const a = 1.9 * s,
+            b = 1.55 * s;
+          const th = R() * TAU;
+          const u = R();
+          let rr;
+          if (u < 0.5) rr = 1; // skull outline
+          else if (u < 0.65) rr = 0.82; // inner ring
+          else rr = Math.sqrt(R()) * 0.78; // soft tissue
+          p1.set([a * rr * Math.cos(th) + gauss() * 0.012, b * rr * Math.sin(th) + gauss() * 0.012, z], i * 3);
+        }
+        // 2 — atom: nucleus + three orbitals
+        for (let i = 0; i < N; i++) {
+          if (R() < 0.1) {
+            const v = [gauss(), gauss(), gauss()];
+            const l = Math.hypot(...v) || 1;
+            const rr = Math.cbrt(R()) * 0.42;
+            p2.set([(v[0] / l) * rr, (v[1] / l) * rr, (v[2] / l) * rr], i * 3);
+          } else {
+            const o = Math.floor(R() * 3),
+              th = R() * TAU;
+            let x = 2.5 * Math.cos(th) + gauss() * 0.035,
+              y = 0.95 * Math.sin(th) + gauss() * 0.035,
+              z = gauss() * 0.035;
+            const ang = (o * Math.PI) / 3,
+              c = Math.cos(ang),
+              s = Math.sin(ang);
+            // rotate ellipse around Y, then tilt
+            const x2 = x * c + z * s,
+              z2 = -x * s + z * c;
+            const ct = Math.cos(0.5),
+              st = Math.sin(0.5);
+            p2.set([x2, y * ct - z2 * st, y * st + z2 * ct], i * 3);
+          }
+        }
+        // 3 — torus knot (2,3)
+        for (let i = 0; i < N; i++) {
+          const t = R() * TAU,
+            q = 3,
+            p = 2;
+          const rr = 2 + Math.cos(q * t);
+          const sc = 0.82;
+          const v = [gauss(), gauss(), gauss()];
+          const l = Math.hypot(...v) || 1;
+          const tube = 0.1 + R() * 0.28;
+          p3.set(
+            [
+              rr * Math.cos(p * t) * sc + (v[0] / l) * tube,
+              rr * Math.sin(p * t) * sc + (v[1] / l) * tube,
+              Math.sin(q * t) * sc * 1.4 + (v[2] / l) * tube,
+            ],
+            i * 3,
+          );
+        }
+        for (let i = 0; i < N; i++) {
+          rnd[i] = R();
+          siz[i] = R() > 0.994 ? 2.6 : 0;
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(p0, 3));
+        geo.setAttribute("aP1", new THREE.BufferAttribute(p1, 3));
+        geo.setAttribute("aP2", new THREE.BufferAttribute(p2, 3));
+        geo.setAttribute("aP3", new THREE.BufferAttribute(p3, 3));
+        geo.setAttribute("aRand", new THREE.BufferAttribute(rnd, 1));
+        geo.setAttribute("aSize", new THREE.BufferAttribute(siz, 1));
+        geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 50); // never frustum-culled
+
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uT: { value: 0 },
+            uTime: { value: 0 },
+            uSize: { value: 2.1 },
+            uPR: { value: renderer.getPixelRatio() },
+            uWave: { value: 1 },
+            uMouse: { value: new THREE.Vector2(9, 9) },
+            uAspect: { value: innerWidth / innerHeight },
+            uAlpha: { value: isMobile ? 0.5 : 0.8 },
+            uHue: { value: 0.528 },
+            uSat: { value: 0.75 },
+          },
+          vertexShader: `
+            attribute vec3 aP1; attribute vec3 aP2; attribute vec3 aP3;
+            attribute float aRand; attribute float aSize;
+            uniform float uT, uTime, uSize, uPR, uWave, uAspect;
+            uniform vec2 uMouse;
+            varying float vR; varying float vDepth; varying float vH;
+            void main() {
+              float t = clamp(uT, 0.0, 2.999);
+              float k = floor(t);
+              float raw = t - k;
+              // per-particle stagger so the morph feels organic, not a plain lerp
+              float f = smoothstep(0.0, 1.0, clamp(raw * 1.7 - aRand * 0.7, 0.0, 1.0));
+              vec3 a = k < 0.5 ? position : (k < 1.5 ? aP1 : aP2);
+              vec3 b = k < 0.5 ? aP1 : (k < 1.5 ? aP2 : aP3);
+              vec3 p = mix(a, b, f);
+              // burst of turbulence while morphing
+              float burst = sin(3.14159 * clamp(raw, 0.0, 1.0));
+              p += vec3(sin(aRand * 91.0), cos(aRand * 57.0), sin(aRand * 33.0)) * burst * 1.4;
+              // interference ripple (only on the first shape)
+              float d1 = distance(position.xz, vec2(-1.3, 0.0));
+              float d2 = distance(position.xz, vec2(1.3, 0.0));
+              float h = 0.5 * (sin(d1 * 2.7 - uTime * 1.6) + sin(d2 * 2.7 - uTime * 1.6));
+              h *= 0.95 / (1.0 + 0.1 * (d1 + d2));
+              p.y += uWave * h;
+              vH = uWave * h;
+              // breathing
+              p += 0.025 * vec3(sin(uTime * 0.7 + aRand * 40.0), cos(uTime * 0.9 + aRand * 30.0), sin(uTime * 0.5 + aRand * 50.0));
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              gl_Position = projectionMatrix * mv;
+              // cursor pushes particles away (in screen space)
+              vec2 ndc = gl_Position.xy / gl_Position.w;
+              vec2 diff = ndc - uMouse; diff.x *= uAspect;
+              float d = length(diff);
+              vec2 dir = diff / (d + 1e-4); dir.x /= uAspect;
+              ndc += dir * exp(-d * d * 16.0) * 0.14;
+              gl_Position.xy = ndc * gl_Position.w;
+              gl_PointSize = uSize * uPR * (1.0 + aSize) * (7.5 / -mv.z);
+              vR = aRand;
+              vDepth = clamp((-mv.z - 4.5) / 7.0, 0.0, 1.0);
+            }`,
+          fragmentShader: `
+            varying float vR; varying float vDepth; varying float vH;
+            uniform float uAlpha, uHue, uSat;
+            vec3 hsv2rgb(vec3 c) {
+              vec3 p = abs(fract(c.xxx + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+              return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+            }
+            void main() {
+              float d = length(gl_PointCoord - 0.5);
+              float a = smoothstep(0.5, 0.05, d);
+              vec3 cyan = hsv2rgb(vec3(uHue, uSat, 0.85 - 0.18 * smoothstep(0.56, 0.625, uHue))); // darker towards navy
+              vec3 ice = hsv2rgb(vec3(uHue + 0.03, uSat * 0.2, 1.0));
+              vec3 gold = hsv2rgb(vec3(uHue - 0.02, uSat * 0.45, 1.0)); // bright sparkles, same palette
+              vec3 col = mix(cyan, ice, vR * vR);
+              col = mix(col, gold, step(0.988, vR));
+              col += vec3(0.25, 0.5, 0.55) * clamp(vH, 0.0, 1.0);
+              float fade = 1.1 - 0.75 * vDepth;
+
+              gl_FragColor = vec4(col * fade, a * uAlpha * (0.85 - 0.5 * vDepth));
+            }`,
+        });
+        group.add(new THREE.Points(geo, mat));
+
+        /* scroll → morph state */
+        const ids = ["hero", "experience", "skills", "domain"];
+        let tops = [];
+        const measure = () => {
+          tops = ids.map((id) => document.getElementById(id).getBoundingClientRect().top + scrollY);
+        };
+        measure();
+        addEventListener("load", measure);
+        const targetT = () => {
+          const y = scrollY,
+            vh = innerHeight;
+          let t = 0;
+          for (let i = 1; i < tops.length; i++) {
+            const s = tops[i] - vh * 0.95,
+              e = tops[i] - vh * 0.25;
+            t += Math.min(1, Math.max(0, (y - s) / (e - s)));
+          }
+          return t;
+        };
+
+        const names = ["INTERFERENCE · 2 SOURCES", "CT STACK · AXIAL", "ORBITALS · QUANTUM", "TORUS KNOT · TOPOLOGY"];
+        const elShape = document.getElementById("hudShape"),
+          elSlice = document.getElementById("hudSlice"),
+          elWW = document.getElementById("hudWW"),
+          elWL = document.getElementById("hudWL"),
+          bar = document.getElementById("progress");
+
+        addEventListener("resize", () => {
+          renderer.setSize(innerWidth, innerHeight, false);
+          camera.aspect = innerWidth / innerHeight;
+          camera.updateProjectionMatrix();
+          mat.uniforms.uAspect.value = camera.aspect;
+          mat.uniforms.uPR.value = renderer.getPixelRatio();
+          measure();
+        });
+
+        let tCur = 0,
+          rotY = 0,
+          last = performance.now(),
+          time = 0,
+          first = true,
+          camX = 0,
+          camY = 2.2,
+          lastName = -1,
+          wwX = -1,
+          wlY = 0,
+          lastDeg = -1;
+        const speed = reduce ? 0.15 : 1;
+        function frame(now) {
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          time += dt * speed;
+          const tt = targetT();
+          tCur += (tt - tCur) * Math.min(1, dt * 3.2);
+          const u = mat.uniforms;
+          u.uT.value = tCur;
+          u.uTime.value = time;
+          u.uWave.value = Math.max(0, 1 - tCur * 1.4);
+          // smooth mouse for the particle push
+          u.uMouse.value.x += (ndcX - u.uMouse.value.x) * 0.25;
+          u.uMouse.value.y += (ndcY - u.uMouse.value.y) * 0.25;
+
+          // colour driven by the cursor (x = hue, y = saturation)
+          wwX += ((ndcX > 5 ? -1 : ndcX) - wwX) * 0.06; // no pointer = back to azure
+          wlY += ((ndcY > 5 ? 0 : ndcY) - wlY) * 0.06;
+          const hue = 0.52 + ((wwX + 1) / 2) * 0.105, // azure 187° → blue 225°
+            sat = 0.6 + wlY * 0.4; // 20% (nearly white) → 100%
+          u.uHue.value = hue;
+          u.uSat.value = sat;
+          const deg = Math.round(hue * 360);
+          if (deg !== lastDeg) {
+            lastDeg = deg;
+            const rs = document.documentElement.style;
+            rs.setProperty("--hue", deg);
+            rs.setProperty("--accent", `hsl(${deg} ${Math.round(25 + sat * 60)}% 54%)`);
+            rs.setProperty("--accent-l", `hsl(${(deg + 10) % 360} 80% 75%)`);
+            rs.setProperty("--accent3", `hsl(${deg} 40% 55%)`);
+          }
+
+          // group transform: shape sits right of the text on desktop
+          const w = Math.min(1, tCur);
+          const spinW = Math.min(1, Math.max(0, tCur - 0.25) / 0.6);
+          group.position.x += ((isMobile ? 0 : 2.1 * w) - group.position.x) * 0.1;
+          group.position.y += (-0.9 * (1 - w) - group.position.y) * 0.1;
+          group.rotation.x += (0.28 * spinW - group.rotation.x) * 0.08;
+          if (spinW < 0.02) rotY += (Math.round(rotY / TAU) * TAU - rotY) * Math.min(1, dt * 3);
+          else rotY += dt * 0.2 * spinW * speed;
+          group.rotation.y = rotY;
+          group.scale.setScalar(isMobile ? 0.8 : 1);
+
+          // camera parallax
+          const px = ndcX > 5 ? 0 : ndcX,
+            py = ndcY > 5 ? 0 : ndcY;
+          camX += (px * 0.7 - camX) * 0.04;
+          camY += (2.2 + py * 0.35 - camY) * 0.04;
+          camera.position.set(camX, camY, 8.6);
+          camera.lookAt(0, -0.2, 0);
+          renderer.render(scene, camera);
+
+          // HUD + progress bar
+          const idx = Math.min(3, Math.round(tCur));
+          if (idx !== lastName) {
+            elShape.textContent = names[idx];
+            lastName = idx;
+          }
+          const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+          const prog = Math.min(1, scrollY / max);
+          bar.style.transform = `scaleX(${prog})`;
+          elSlice.textContent = String(1 + Math.floor(prog * 23)).padStart(2, "0");
+          elWW.textContent = lastDeg + "°";
+          elWL.textContent = Math.round((0.6 + wlY * 0.4) * 100) + "%";
+
+          // cursor ring (lerped)
+          cx += (mx - cx) * 0.2;
+          cy += (my - cy) * 0.2;
+          cursor.style.transform = `translate(${cx}px, ${cy}px)`;
+
+          if (first) {
+            canvas.classList.add("on");
+            first = false;
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
     </script>
   </body>
 </html>
